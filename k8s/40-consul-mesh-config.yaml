@@ -1,0 +1,27 @@
+apiVersion: consul.hashicorp.com/v1alpha1
+kind: ServiceDefaults
+metadata:
+  name: user-service
+  namespace: mms-apis
+spec:
+  protocol: http
+---
+apiVersion: consul.hashicorp.com/v1alpha1
+kind: ServiceDefaults
+metadata:
+  name: cars-service
+  namespace: mms-apis
+spec:
+  protocol: http
+---
+apiVersion: consul.hashicorp.com/v1alpha1
+kind: ServiceIntentions
+metadata:
+  name: cars-service
+  namespace: mms-apis
+spec:
+  destination:
+    name: cars-service
+  sources:
+    - name: user-service
+      action: allow

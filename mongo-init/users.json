@@ -1,0 +1,17 @@
+[
+  {
+    "_id": { "$oid": "65f100000000000000000001" },
+    "name": "Alice Johnson",
+    "email": "alice.johnson@example.com"
+  },
+  {
+    "_id": { "$oid": "65f100000000000000000002" },
+    "name": "Bob Smith",
+    "email": "bob.smith@example.com"
+  },
+  {
+    "_id": { "$oid": "65f100000000000000000003" },
+    "name": "Charlie Brown",
+    "email": "charlie.brown@example.com"
+  }
+]

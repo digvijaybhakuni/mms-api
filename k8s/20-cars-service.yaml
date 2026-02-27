@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cars-service
+  namespace: mms-apis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cars-service
+  template:
+    metadata:
+      labels:
+        app: cars-service
+      annotations:
+        consul.hashicorp.com/connect-inject: "true"
+        consul.hashicorp.com/connect-service: "cars-service"
+    spec:
+      containers:
+        - name: cars-service
+          image: cars-service
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3002
+          env:
+            - name: PORT
+              value: "3002"
+            - name: MONGO_URI
+              value: mongodb://admin:password@mongodb.mms-apis.svc.cluster.local:27017/carsdb?authSource=admin
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3002
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3002
+            initialDelaySeconds: 15
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cars-service
+  namespace: mms-apis
+spec:
+  selector:
+    app: cars-service
+  ports:
+    - name: http
+      port: 3002
+      targetPort: 3002

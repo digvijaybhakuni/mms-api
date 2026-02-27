@@ -1,0 +1,39 @@
+apiVersion: skaffold/v4beta11
+kind: Config
+metadata:
+  name: mms-apis
+
+build:
+  local:
+    push: false
+  artifacts:
+    - image: user-service
+      context: user-service
+      docker:
+        dockerfile: Dockerfile
+    - image: cars-service
+      context: cars-service
+      docker:
+        dockerfile: Dockerfile
+
+manifests:
+  rawYaml:
+    - k8s/00-namespace.yaml
+    - k8s/01-mongodb-secret.yaml
+    - k8s/10-mongodb.yaml
+    - k8s/20-cars-service.yaml
+    - k8s/30-user-service.yaml
+    - k8s/40-consul-mesh-config.yaml
+    - k8s/50-gateway-httproute.yaml
+
+deploy:
+  kubectl:
+    defaultNamespace: mms-apis
+
+profiles:
+  - name: kind
+    activation:
+      - kubeContext: kind-consul-mesh
+    build:
+      local:
+        push: false

@@ -1,0 +1,45 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: mongodb
+    restart: unless-stopped
+    ports:
+      - '27017:27017'
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+    volumes:
+      - mongo-data:/data/db
+      - ./mongo-init:/seed:ro
+
+  user-service:
+    build:
+      context: ./user-service
+      dockerfile: Dockerfile
+    container_name: user-service
+    restart: unless-stopped
+    depends_on:
+      - mongodb
+    environment:
+      PORT: 3001
+      MONGO_URI: mongodb://admin:password@mongodb:27017/userdb?authSource=admin
+      CARS_SERVICE_URL: http://cars-service:3002
+    ports:
+      - '3001:3001'
+
+  cars-service:
+    build:
+      context: ./cars-service
+      dockerfile: Dockerfile
+    container_name: cars-service
+    restart: unless-stopped
+    depends_on:
+      - mongodb
+    environment:
+      PORT: 3002
+      MONGO_URI: mongodb://admin:password@mongodb:27017/carsdb?authSource=admin
+    ports:
+      - '3002:3002'
+
+volumes:
+  mongo-data:
